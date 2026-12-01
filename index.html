@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Para ti</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;500&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #140c14;
+            --bg-glow: #2b1426;
+            --card-front: #fdf8f5;
+            --card-inside: #fffdfb;
+            --accent: #c86d7d;
+            --accent-soft: #f3d5dc;
+            --gold: #c9a66b;
+            --text-main: #3a262c;
+            --text-muted: #7a5c64;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at 50% 35%, var(--bg-glow) 0%, var(--bg-dark) 75%);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            color: var(--text-main);
+            overflow: hidden;
+            padding: 20px;
+            user-select: none;
+        }
+
+        /* Partículas sutiles en el fondo */
+        .particles {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 0;
+        }
+
+        .particle {
+            position: absolute;
+            bottom: -20px;
+            background: radial-gradient(circle, rgba(243, 213, 220, 0.7) 0%, rgba(200, 109, 125, 0) 70%);
+            border-radius: 50%;
+            animation: floatUp linear infinite;
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(0) scale(0.8);
+                opacity: 0;
+            }
+
+            20% {
+                opacity: 0.75;
+            }
+
+            80% {
+                opacity: 0.5;
+            }
+
+            100% {
+                transform: translateY(-110vh) scale(1.2);
+                opacity: 0;
+            }
+        }
+
+        /* Escena 3D */
+        .scene {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 680px;
+            height: 600px;
+            perspective: 1400px;
+            cursor: pointer;
+        }
+
+        .card-wrapper {
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+            transition: transform 0.15s ease-out;
+        }
+
+        .card {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+            transition: transform 1s cubic-bezier(0.22, 1, 0.36, 1);
+            border-radius: 22px;
+            box-shadow:
+                0 25px 60px rgba(0, 0, 0, 0.55),
+                0 0 40px rgba(200, 109, 125, 0.18);
+        }
+
+        .card.is-open {
+            transform: rotateY(180deg);
+        }
+
+        .face {
+            position: absolute;
+            inset: 0;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            border-radius: 22px;
+            overflow: hidden;
+            padding: 36px 30px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        /* Portada de la carta */
+        .face-front {
+            background: linear-gradient(145deg, #fffaf7 0%, #f7e6e9 100%);
+            border: 1px solid rgba(201, 166, 107, 0.35);
+            align-items: center;
+            text-align: center;
+        }
+
+        .face-front::before {
+            content: "";
+            position: absolute;
+            inset: 14px;
+            border: 1px solid rgba(201, 166, 107, 0.45);
+            border-radius: 14px;
+            pointer-events: none;
+        }
+
+        .glare {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.45), transparent 65%);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .scene:hover .glare {
+            opacity: 1;
+        }
+
+        .front-top {
+            margin-top: 24px;
+            font-size: 0.78rem;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            color: var(--gold);
+            font-weight: 500;
+        }
+
+        .wax-seal {
+            width: 78px;
+            height: 78px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 30%, #df8594, #a94759 75%, #823040 100%);
+            box-shadow:
+                0 10px 22px rgba(130, 48, 64, 0.38),
+                inset 0 2px 6px rgba(255, 255, 255, 0.35),
+                inset 0 -4px 8px rgba(70, 18, 28, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff6f7;
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.9rem;
+            font-style: italic;
+            border: 2px solid rgba(255, 235, 238, 0.28);
+            transition: transform 0.35s ease;
+        }
+
+        .scene:hover .wax-seal {
+            transform: scale(1.06);
+        }
+
+        .front-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 2.1rem;
+            font-weight: 600;
+            line-height: 1.2;
+            color: var(--text-main);
+        }
+
+        .front-subtitle {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 14px;
+        }
+
+        /* Interior de la carta */
+        .face-back {
+            background: var(--card-inside);
+            transform: rotateY(180deg);
+            border: 1px solid rgba(200, 109, 125, 0.25);
+            text-align: left;
+        }
+
+        .face-back::before {
+            content: "";
+            position: absolute;
+            inset: 12px;
+            border: 1px solid rgba(200, 109, 125, 0.22);
+            border-radius: 14px;
+            pointer-events: none;
+        }
+
+        .letter-header {
+            border-bottom: 1px solid var(--accent-soft);
+            padding-bottom: 12px;
+            margin-bottom: 16px;
+        }
+
+        .letter-date {
+            font-size: 0.75rem;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--accent);
+        }
+
+        .letter-heading {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.65rem;
+            font-weight: 600;
+            margin-top: 4px;
+            color: var(--text-main);
+        }
+
+        .letter-body {
+            flex: 1;
+            overflow-y: auto;
+            padding-right: 4px;
+            font-size: 0.94rem;
+            line-height: 1.7;
+            color: var(--text-main);
+            font-weight: 300;
+        }
+
+        .letter-body p {
+            margin-bottom: 12px;
+        }
+
+        .letter-footer {
+            margin-top: 14px;
+            padding-top: 12px;
+            border-top: 1px solid var(--accent-soft);
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+        }
+
+        .signature {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.45rem;
+            font-style: italic;
+            color: var(--accent);
+        }
+
+        .hint-btn {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            background: none;
+            border: none;
+            cursor: pointer;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+
+        /* Scrollbar sutil por si tu mensaje es largo */
+        .letter-body::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .letter-body::-webkit-scrollbar-thumb {
+            background: var(--accent-soft);
+            border-radius: 4px;
+        }
+
+        @media (max-width: 420px) {
+            .scene {
+                height: 470px;
+            }
+
+            .face {
+                padding: 28px 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="particles" id="particles"></div>
+
+    <div class="scene" id="scene">
+        <div class="card-wrapper" id="cardWrapper">
+            <div class="card" id="card">
+
+                <!-- CARA FRONTAL (PORTADA) -->
+                <div class="face face-front">
+                    <div class="glare" id="glare"></div>
+                    <span class="front-top">Una nota especial</span>
+
+                    <div>
+                        <h1 class="front-title">Para Xolio</h1>
+                    </div>
+
+                    <div class="wax-seal">♥</div>
+
+                    <p class="front-subtitle">Toca la carta para abrirla</p>
+                </div>
+
+                <!-- CARA TRASERA (TU MENSAJE) -->
+                <div class="face face-back">
+                    <div class="letter-header">
+                        <!-- Puedes cambiar el encabezado aquí -->
+                        <div class="letter-date">Con cariño para Xolio</div>
+                        <h2 class="letter-heading">Buenas noches mi chico gamer</h2>
+                    </div>
+
+                    <div class="letter-body">
+                        <!-- AQUÍ ESCRIBES TU MENSAJE PERSONAL -->
+                        <p>
+                            Creo que ni yo soy tan consciente de todo lo que siento por ti, soy un poco torpe y no se
+                            como
+                            expresarlo todo, pero si se que desde el momento que empezamos a hablar todos los dias, tus
+                            llamadas, el como jugamos roblox algunos otros juegos, en teoria desde la primer noche que
+                            dormimos juntos en llamada desde ese momento supe que queria tenerte en mi vida, no puedo
+                            asegurar nada pero se que no quiero perderte, y disculpame si llego a cometer errores, mi
+                            intencion jamas sera lastimarte, me encantaria hacerte feliz, demostrarte cada cosa que mi
+                            corazon siente, y si dios y el destino lo quiere en algun momento ser felices por siempre,
+                            se que en el camino habra conflictos, problemas, errores, pero por mas dificil que sea la
+                            situacion se que alejarme no puedo, esto es una confesion de amor, me enamore de ti!
+                        </p>
+                        <p>
+                            Disculpa si te hice pasar un mal rato, o te hice revivir algo que no debio haber pasado, te
+                            juro que nunca hubiera sido mi intencion!
+                        </p>
+                        <p>
+                            Puedes abrir la transmision de discord?
+                        </p>
+                    </div>
+
+                    <div class="letter-footer">
+                        <!-- Tu firma -->
+                        <span class="signature">— Con amor Brenda</span>
+                        <button class="hint-btn" type="button">Cerrar carta</button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const scene = document.getElementById('scene');
+        const cardWrapper = document.getElementById('cardWrapper');
+        const card = document.getElementById('card');
+        const glare = document.getElementById('glare');
+        const particlesContainer = document.getElementById('particles');
+
+        // 1. Abrir / cerrar carta al hacer clic
+        scene.addEventListener('click', () => {
+            card.classList.toggle('is-open');
+        });
+
+        // 2. Efecto 3D Tilt con el mouse
+        scene.addEventListener('mousemove', (e) => {
+            const rect = scene.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+
+            const centerX = rect.width / 2;
+            const centerY = rect.height / 2;
+
+            const rotateX = ((y - centerY) / centerY) * -10;
+            const rotateY = ((x - centerX) / centerX) * 10;
+
+            cardWrapper.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+
+            // Mover brillo en portada
+            const percentX = (x / rect.width) * 100;
+            const percentY = (y / rect.height) * 100;
+            glare.style.background = `radial-gradient(circle at ${percentX}% ${percentY}%, rgba(255, 255, 255, 0.55), transparent 65%)`;
+        });
+
+        scene.addEventListener('mouseleave', () => {
+            cardWrapper.style.transform = 'rotateX(0deg) rotateY(0deg)';
+        });
+
+        // 3. Partículas flotantes ambientales
+        function createParticles() {
+            const count = 18;
+            for (let i = 0; i < count; i++) {
+                const p = document.createElement('span');
+                p.classList.add('particle');
+                const size = Math.random() * 14 + 6;
+                p.style.width = `${size}px`;
+                p.style.height = `${size}px`;
+                p.style.left = `${Math.random() * 100}%`;
+                p.style.animationDuration = `${Math.random() * 10 + 10}s`;
+                p.style.animationDelay = `${Math.random() * 8}s`;
+                particlesContainer.appendChild(p);
+            }
+        }
+
+        createParticles();
+    </script>
+</body>
+
+</html>
